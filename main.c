@@ -722,8 +722,6 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             printf("ALI");
             naqshekesh(zaayande, shahrhaa, shahrhaa_n, mapp);
         }
-
-
         SDL_RenderPresent(zaayande);
         SDL_Delay(1000 / FPS);
         t++;
