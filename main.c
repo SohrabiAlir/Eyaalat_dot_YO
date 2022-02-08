@@ -36,8 +36,11 @@
 #define ALI_SELECTION_EXIT 3
 
 #define ALI_GAME_PLAY_MAX_SARBAAZ 240
-#define ALI_GAME_PLAY_SARBAAZ_SPEED 10
-#define ALI_GAME_PLAY_SARBAAZ_GENERATION_NERKH 10
+#define ALI_GAME_PLAY_SARBAAZ_SPEED 20
+#define ALI_GAME_PLAY_SARBAAZ_FERESTAADAN_NERKH 5
+#define ALI_GAME_PLAY_SARBAAZ_PER_SAANIYE 1
+
+#define ALI_AI_MINIMUM_SARBAAZ_FOR_ATTACK 20
 
 struct sarbaaz1
 {
@@ -303,6 +306,8 @@ void updatesarbaazhaa( struct shahr shahrhaa[100], int shahrhaa_n, struct keshva
                 }
                 else
                 {
+                    jahaan[shahrhaa[(int)sarbaazhaa[i][2]].keshvar_id].shahr_n -= 1;
+                    jahaan[(int)sarbaazhaa[i][1]].shahr_n += 1;
                     shahrhaa[(int)sarbaazhaa[i][2]].keshvar_id = sarbaazhaa[i][1];
                     shahrhaa[(int)sarbaazhaa[i][2]].r = jahaan[(int)sarbaazhaa[i][1]].r;
                     shahrhaa[(int)sarbaazhaa[i][2]].g = jahaan[(int)sarbaazhaa[i][1]].g;
@@ -717,7 +722,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
     //struct sarbaaz sarbaazhaa[1000];
 
 
-    for(int i = 0; i < 5; i++)
+    for(int i = 0; i < 10; i++)
     {
         jahaan[i].id = keshvarhaa_n;
         jahaan[i].id = i;
@@ -737,8 +742,9 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         if(jahaan[i].id == 0)
             sh = 10;
         else if(jahaan[i].id == 1)
-            sh = 5;
-        else sh = 2;
+            sh = 3;
+        else
+            sh = 3;
 
         for(int j = 0; j < sh; j++)
         {
@@ -775,6 +781,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             sarbaazkhoonesaaz(mapp, &shahrhaa[shahrhaa_n], shahrhaa[shahrhaa_n].center_x, shahrhaa[shahrhaa_n].center_y, 0, 40, 100);
 
             shahrhaa_n++;
+            jahaan[i].shahr_n +=1;
         }
         keshvarhaa_n++;
     }
@@ -805,7 +812,6 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
     while(t > -1)  // <----  main loop
     {
-        printf("%d\n", t);
         SDL_SetRenderDrawColor(zaayande, 0x00, 0x15, 0x15, 0x00);
         SDL_RenderClear(zaayande);
 
@@ -954,12 +960,16 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                             if(distance(mouse_x, mouse_y, (shahrhaa[i].center_x) * PIXEL_SIZE, (shahrhaa[i].center_y) * PIXEL_SIZE) <= 20)
                             {
-                                for(int j = 0; j < 5; j++)
+                                if(shahrhaa[i].keshvar_id == 1)
                                 {
-                                    shahrhaa[i].aayaa_sarbaazferest = 1;
-                                    shahrhaa[i].shahr_maqsad_id = maqsad_id;
-                                    shahrhaa[i].tedaad_sarbaaz_hamlavi = shahrhaa[i].sarbaaz_n;
+                                    for(int j = 0; j < 5; j++)
+                                    {
+                                        shahrhaa[i].aayaa_sarbaazferest = 1;
+                                        shahrhaa[i].shahr_maqsad_id = maqsad_id;
+                                        shahrhaa[i].tedaad_sarbaaz_hamlavi = shahrhaa[i].sarbaaz_n;
+                                    }
                                 }
+
                             }
 
                         }
@@ -999,7 +1009,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                 for(int i = 0; i < shahrhaa_n; i++)
                 {
                     if(shahrhaa[i].sarbaaz_n < ALI_GAME_PLAY_MAX_SARBAAZ && shahrhaa[i].keshvar_id != 0)
-                        shahrhaa[i].sarbaaz_n++;
+                        shahrhaa[i].sarbaaz_n += ALI_GAME_PLAY_SARBAAZ_PER_SAANIYE;
                 }
             }
             //UPDATE E TOLIDE SARBAAZ:
@@ -1011,7 +1021,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     {
                         if(shahrhaa[i].tedaad_sarbaaz_hamlavi > 5 && shahrhaa[i].sarbaaz_n > 5)
                         {
-                            for(int j = 0; j < ALI_GAME_PLAY_SARBAAZ_GENERATION_NERKH; j++)
+                            for(int j = 0; j < ALI_GAME_PLAY_SARBAAZ_FERESTAADAN_NERKH; j++)
                             {
                                 sarbaazhaa[gsarbaazhaa_n][0] = 0;
                                 sarbaazhaa[gsarbaazhaa_n][1] = shahrhaa[i].keshvar_id;
@@ -1040,7 +1050,37 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     }
                 }
             }
-
+            // AI department till the next comment
+            for(int i = 0; i < shahrhaa_n; i++)
+            {
+                if(shahrhaa[i].keshvar_id >= 1)
+                {
+                    int min_dis = 1351313;
+                    int min_dis_id = -1;
+                    for(int j = 0; j < shahrhaa_n; j++)
+                    {
+                        if(shahrhaa[j].keshvar_id != shahrhaa[i].keshvar_id)
+                        {
+                            int diss = distance(shahrhaa[i].center_x, shahrhaa[i].center_y, shahrhaa[j].center_x, shahrhaa[j].center_y);
+                            if(diss < min_dis)
+                            {
+                                min_dis = diss;
+                                min_dis_id = j;
+                            }
+                        }
+                    }
+                    if(min_dis_id != -1)
+                    {
+                        if(shahrhaa[i].aayaa_sarbaazferest == 0 && shahrhaa[i].sarbaaz_n >= ALI_AI_MINIMUM_SARBAAZ_FOR_ATTACK)
+                        {
+                            shahrhaa[i].aayaa_sarbaazferest = 1;
+                            shahrhaa[i].shahr_maqsad_id = min_dis_id;//rand() % shahrhaa_n;
+                            shahrhaa[i].tedaad_sarbaaz_hamlavi = shahrhaa[i].sarbaaz_n;
+                        }
+                    }
+                }
+            }
+            // AI department from the previous comment
 
             naqshekesh(zaayande, shahrhaa, shahrhaa_n, mapp);
             updatesarbaazhaa(shahrhaa, shahrhaa_n, jahaan, keshvarhaa_n);
@@ -1049,6 +1089,20 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             {
                 maqsadkesh(zaayande, maqsad_id, shahrhaa[maqsad_id].center_x, shahrhaa[maqsad_id].center_y);
             }
+            if(jahaan[1].shahr_n == 0);
+                //game_state = ALI_AFTER_LOOSE_MENU;
+            int has_won = 1;
+            for(int i = 2; i < keshvarhaa_n; i++)
+            {
+                if(jahaan[i].shahr_n != 0)
+                {
+                    has_won = 0;
+                }
+            }
+            /*if(has_won == 1)
+            {
+                game_state = ALI_AFTER_WIN_MENU;
+            }*/
         }
         else if(game_state == ALI_WIN){}
         else if(game_state == ALI_LOOSE){}
@@ -1118,6 +1172,8 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                 }
             }
             naqshekesh(zaayande, shahrhaa, shahrhaa_n, mapp);
+
+
         }
         SDL_RenderPresent(zaayande);
         SDL_Delay(1000 / FPS);
