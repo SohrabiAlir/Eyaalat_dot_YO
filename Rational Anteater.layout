@@ -2,10 +2,10 @@
 <CodeBlocks_layout_file>
 	<FileVersion major="1" minor="0" />
 	<ActiveTarget name="Debug" />
-	<File name="main.c" open="1" top="1" tabpos="1" split="2" active="2" splitpos="863" zoom_1="-1" zoom_2="-2">
+	<File name="main.c" open="1" top="1" tabpos="1" split="2" active="2" splitpos="804" zoom_1="-3" zoom_2="-2">
 		<Cursor>
-			<Cursor1 position="32232" topLine="980" />
-			<Cursor2 position="23141" topLine="765" />
+			<Cursor1 position="35152" topLine="1023" />
+			<Cursor2 position="19747" topLine="630" />
 		</Cursor>
 	</File>
 </CodeBlocks_layout_file>

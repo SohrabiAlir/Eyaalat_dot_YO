@@ -596,13 +596,14 @@
 	<string.h>
 	"SDL2_rotozoom.h"
 
-1644304766 source:c:\ali\_sut\sem1\mabaani barnaamesaazi\project\3_event handling sample\event handling sample\project-sohrabialir\main.c
+1644312878 source:c:\ali\_sut\sem1\mabaani barnaamesaazi\project\3_event handling sample\event handling sample\project-sohrabialir\main.c
 	<stdio.h>
 	<stdlib.h>
 	<SDL.h>
 	"SDL2_gfxPrimitives.c"
 	<time.h>
 	<math.h>
+	<SDL_audio.h>
 
 1644214199 c:\ali\_sut\sem1\mabaani barnaamesaazi\project\3_event handling sample\event handling sample\project-sohrabialir\sdl2_gfxprimitives.c
 	<stdio.h>
