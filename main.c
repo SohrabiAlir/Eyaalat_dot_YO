@@ -28,6 +28,7 @@
 #define ALI_AFTER_LOOSE_MENU 7
 #define ALI_SELECT_MAP 8
 #define ALI_MAKE_MAP 9
+#define ALI_SCOREBOARD 10
 
 #define ALI_SELECTIONS_N 4
 #define ALI_SELECTION_NEW_GAME 0
@@ -45,6 +46,10 @@
 
 
 #define ALI_MAJOON_AFZAAYESH_TONDI 0
+#define ALI_MAJOON_SARBAAZ_VAHSHI 1
+
+#define ALI_MAJOON_AFZAAYESH_SARBAAZ_NAMAHDOOD 2
+#define ALI_MAJOON_AFZAAYESH_NERKH_TOLID_SARBAAZ 3
 
 struct sarbaaz1
 {
@@ -107,6 +112,9 @@ struct keshvar
     int shahr_n;
     int vojood; // 1 if exists, 0 if doesn't.
 
+
+    int potion;
+    int starting_t;
 };
 
 void putpixel(SDL_Renderer* zaayande, int x, int y, int pixel_sze, int border, int r, int g, int b, int a)
@@ -125,6 +133,12 @@ float distance(float a, float b, float c, float d)
 
 void adadsaaz(char adad[10], int x)
 {
+    int ismanfi = 0;
+    if(x < 0)
+    {
+        ismanfi = 1;
+        x *= -1;
+    }
     for(int i = 0; i < 10; i++)
     {
         adad[i] = '\0';
@@ -141,6 +155,12 @@ void adadsaaz(char adad[10], int x)
     {
         adad[i] = c[n - i - 1];
     }
+    if(ismanfi)
+    for(int i = n - 1; i >= 0; i--)
+    {
+        adad[i + 1] = adad[i];
+    }
+    if(ismanfi) adad[0] = '-';
     if(n == 0)
     {
         adad[0] = '0';
@@ -483,6 +503,18 @@ void showlog(SDL_Renderer* zaayande, char username[100], int score)
 
 }
 
+void select_map_notes(SDL_Renderer* zaayande)
+{
+    for(int i = 0; i < SCREEN_WIDTH / PIXEL_SIZE; i += 1)
+    {
+        for(int j = 0; j < 5; j++)
+        {
+            putpixel(zaayande, i * PIXEL_SIZE, j * PIXEL_SIZE, PIXEL_SIZE, BORDER_THIC, 50, 50, 50, 100);
+        }
+    }
+    stringRGBA(zaayande, 10, 7, "PRESS N TO CHANGE THE MAP    PRESS ENTER TO SELECT THE MAP    PRESS S TO REQUEST A CUSTUMIZABLE RANDOM MAP(RECOMMENDED)", 255, 255, 255, 255);
+}
+
 void yeksaansaaz(char a[100], char b[100], int c)
 {
     for(int i = 0; i < c; i++)
@@ -573,10 +605,18 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
     int first_time_in_game_play_loop = 1;
     int first_time_in_main_menu_loop = 1;
     int first_time_in_login_loop = 1;
+    int first_time_in_select_map_loop = 1;
+    int first_time_in_make_map_loop = 1;
 
     //struct sarbaaz sarbaazhaa[1000];
 
 
+
+    int montakhab = 0;
+    int tedaad_keshvar = 2;
+    int tedaad_shahr_bisaaheb = 5;
+    int tedaad_shahr_khodi = 1;
+    int tedaad_shahr_doshmanhaa = 1;
 
 
     int mabda_x = 0;
@@ -597,7 +637,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
 
     //naqshekesh(zaayande, jahaan, keshvar_n, mapp);
-
+    int current_mapp = 1;
 
     int game_state = ALI_LOGIN;
     int menu_selection = 0;
@@ -818,6 +858,18 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         {
             if(first_time_in_main_menu_loop == 1)
             {
+                menu_selection = 0;
+                for(int i = 0; i < 500; i++)
+                {
+                    for(int j = 0; j < 500; j++)
+                    {
+                        mapp[i][j] = -1;
+                    }
+                }
+
+                shahrhaa_n = 0;
+                keshvarhaa_n = 0;
+                gsarbaazhaa_n = 0;
                 for(int i = 0; i < 5; i++)
                 {
                     jahaan[i].id = i;
@@ -832,7 +884,6 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     else if(rang == 4) {jahaan[i].r = 250; jahaan[i].g = 23; jahaan[i].b = 100;}
                     jahaan[i].shahr_n = 0;
                     jahaan[i].vojood = 1;
-                    printf("r: %d - g: %d - b: %d\n", jahaan[i].r, jahaan[i].g, jahaan[i].b);
 
 
                     for(int j = 0; j < 1; j++)
@@ -840,6 +891,10 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                         int temp_x = rand() % (SCREEN_WIDTH / PIXEL_SIZE - 20) + 10;
                         int temp_y = rand() % (SCREEN_HEIGHT / PIXEL_SIZE - 20) + 10;
                         if(i == 0){temp_x = SCREEN_WIDTH / PIXEL_SIZE / 2; temp_y = SCREEN_HEIGHT / PIXEL_SIZE / 2;}
+                        if(i == 1){temp_x = SCREEN_WIDTH / PIXEL_SIZE / 4; temp_y = SCREEN_HEIGHT / PIXEL_SIZE / 2;}
+                        if(i == 2){temp_x = SCREEN_WIDTH / PIXEL_SIZE / 2; temp_y = SCREEN_HEIGHT / PIXEL_SIZE / 4;}
+                        if(i == 3){temp_x = 3 * SCREEN_WIDTH / PIXEL_SIZE / 4; temp_y = SCREEN_HEIGHT / PIXEL_SIZE / 2;}
+                        if(i == 4){temp_x = SCREEN_WIDTH / PIXEL_SIZE / 2; temp_y = 3 * SCREEN_HEIGHT / PIXEL_SIZE / 4;}
                         int temp_fulag = 1;
                         for(int k = -4; k <= 4; k++)
                             for(int h = -4; h <= 4; h++)
@@ -865,8 +920,8 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                         shahrhaa[shahrhaa_n].center_x = temp_x;
                         shahrhaa[shahrhaa_n].center_y = temp_y;
-                        if(i == 0)shahrhaa[shahrhaa_n].sarbaaz_n = 401;
-                        else shahrhaa[shahrhaa_n].sarbaaz_n = 100;
+                        if(i == 0)shahrhaa[shahrhaa_n].sarbaaz_n = 16;
+                        else shahrhaa[shahrhaa_n].sarbaaz_n = 10;
 
                         shahrhaa[shahrhaa_n].aayaa_sarbaazferest = 0;
 
@@ -1013,7 +1068,6 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                             //shahrhaa[i].vy[j] = 0;
                         }
                     }
-
                 }
             }
             float zaribdamp = -0.5;
@@ -1072,7 +1126,19 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             showlog(zaayande, username, users_scores[user_id]);
             if(menu_selection != 0 && shahrhaa[0].aayaa_sarbaazferest == 0)
             {
-                game_state = ALI_GAME_PLAY;
+                if(menu_selection == 1)
+                {
+                    game_state = ALI_SELECT_MAP;
+                    menu_selection = 0;
+                }
+                else if(menu_selection == 2)
+                {
+                    game_state = ALI_SCOREBOARD;
+                }
+                else if(menu_selection == 4)
+                {
+                    t = -5;
+                }
                 gsarbaazhaa_n = 0;
             }
 
@@ -1082,81 +1148,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             if(first_time_in_game_play_loop == 1)
             {
                 first_t_in_game_play = t;
-                shahrhaa_n = 0;
-                keshvarhaa_n = 0;
-                for(int i = 0; i < 500; i++)
-                {
-                    for(int j = 0; j < 500; j++)
-                    {
-                        mapp[i][j] = -1;
-                    }
-                }
-                for(int i = 0; i < 5; i++)
-                {
-                    jahaan[i].id = keshvarhaa_n;
-                    jahaan[i].id = i;
-                    jahaan[i].r = rand() % 256;
-                    jahaan[i].g = rand() % 256;
-                    jahaan[i].b = rand() % 256;
-                    int rang = i;
-                    if(rang == 0) {jahaan[i].r = 100; jahaan[i].g = 100; jahaan[i].b = 100;}
-                    else if(rang == 1) {jahaan[i].r = 255; jahaan[i].g = 148; jahaan[i].b = 103;}
-                    else if(rang == 2) {jahaan[i].r = 69; jahaan[i].g = 255; jahaan[i].b = 197;}
-                    else if(rang == 3) {jahaan[i].r = 101; jahaan[i].g = 208; jahaan[i].b = 255;}
-                    else if(rang == 4) {jahaan[i].r = 250; jahaan[i].g = 23; jahaan[i].b = 100;}
-                    else if(rang % 3 == 0) jahaan[i].r = 255;
-                    else if(rang % 3 == 1) jahaan[i].g = 255;
-                    else if(rang % 3 == 2) jahaan[i].b = 255;
-                    jahaan[i].shahr_n = 0;
-                    jahaan[i].vojood = 1;
-                    printf("r: %d - g: %d - b: %d\n", jahaan[i].r, jahaan[i].g, jahaan[i].b);
-                    int sh;
-                    if(jahaan[i].id == 0)
-                        sh = 10;
-                    else if(jahaan[i].id == 1)
-                        sh = 5;
-                    else
-                        sh = 2;
 
-                    for(int j = 0; j < sh; j++)
-                    {
-                        int temp_x = rand() % (SCREEN_WIDTH / PIXEL_SIZE - 20) + 10;
-                        int temp_y = rand() % (SCREEN_HEIGHT / PIXEL_SIZE - 20) + 10;
-                        int temp_fulag = 1;
-                        for(int k = -4; k <= 4; k++)
-                            for(int h = -4; h <= 4; h++)
-                                if(mapp[temp_x + k][temp_y + h] != -1)
-                                    temp_fulag = 0;
-                        while(1 - temp_fulag)
-                        {
-                            temp_x = rand() % (SCREEN_WIDTH / PIXEL_SIZE - 20) + 10;
-                            temp_y = rand() % (SCREEN_HEIGHT / PIXEL_SIZE - 20) + 10;
-                            temp_fulag = 1;
-                            for(int k = -4; k <= 4; k++)
-                                for(int h = -4; h <= 4; h++)
-                                    if(mapp[temp_x + k][temp_y + h] != -1)
-                                        temp_fulag = 0;
-                        }
-                        shahrhaa[shahrhaa_n].id = shahrhaa_n;
-                        shahrhaa[shahrhaa_n].keshvar_id = i;
-                        shahrhaa[shahrhaa_n].pixel_n = 0;
-                        shahrhaa[shahrhaa_n].r = jahaan[shahrhaa[shahrhaa_n].keshvar_id].r;
-                        shahrhaa[shahrhaa_n].g = jahaan[shahrhaa[shahrhaa_n].keshvar_id].g;
-                        shahrhaa[shahrhaa_n].b = jahaan[shahrhaa[shahrhaa_n].keshvar_id].b;
-
-                        shahrhaa[shahrhaa_n].center_x = temp_x;
-                        shahrhaa[shahrhaa_n].center_y = temp_y;
-                        shahrhaa[shahrhaa_n].sarbaaz_n = rand() % 100;
-
-                        shahrhaa[shahrhaa_n].aayaa_sarbaazferest = 0;
-
-                        sarbaazkhoonesaaz(mapp, &shahrhaa[shahrhaa_n], shahrhaa[shahrhaa_n].center_x, shahrhaa[shahrhaa_n].center_y, 0, 40, 100);
-
-                        shahrhaa_n++;
-                        jahaan[i].shahr_n +=1;
-                    }
-                    keshvarhaa_n++;
-                }
                 first_time_in_game_play_loop = 0;
             }
 
@@ -1315,8 +1307,8 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             {
                 maqsadkesh(zaayande, maqsad_id, shahrhaa[maqsad_id].center_x, shahrhaa[maqsad_id].center_y);
             }
-            //if(jahaan[1].shahr_n == 0)
-                //game_state = ALI_AFTER_LOOSE_MENU;
+            if(jahaan[1].shahr_n == 0)
+                game_state = ALI_AFTER_LOOSE_MENU;
             int has_won = 1;
             for(int i = 2; i < keshvarhaa_n; i++)
             {
@@ -1325,17 +1317,466 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     has_won = 0;
                 }
             }
-            /*if(has_won == 1)
+            if(has_won == 1)
             {
                 game_state = ALI_AFTER_WIN_MENU;
-            }*/
+            }
         }
-        else if(game_state == ALI_WIN){}
-        else if(game_state == ALI_LOOSE){}
-        else if(game_state == ALI_AFTER_WIN_MENU){}
-        else if(game_state == ALI_AFTER_LOOSE_MENU){}
-        else if(game_state == ALI_SELECT_MAP){}
-        else if(game_state == ALI_MAKE_MAP){}
+        else if(game_state == ALI_AFTER_WIN_MENU)
+        {
+            users_scores[user_id] += 111;
+            game_state = ALI_MAIN_MENU;
+            first_time_in_main_menu_loop = 1;
+            maqsad_id = -1;
+        }
+        else if(game_state == ALI_AFTER_LOOSE_MENU)
+        {
+            users_scores[user_id] -= 111;
+            game_state = ALI_MAIN_MENU;
+            first_time_in_main_menu_loop = 1;
+            maqsad_id = -1;
+        }
+        else if(game_state == ALI_SELECT_MAP)
+        {
+            if(first_time_in_select_map_loop == 1)
+            {
+                FILE* map_file;
+                if(current_mapp == 1)
+                {
+                    map_file = fopen("mapp1.txt", "r");
+                }
+                else
+                {
+                    map_file = fopen("mapp2.txt", "r");
+                }
+                int xs[100];
+                int ys[100];
+                for(int i = 0; i < 8; i++)
+                {
+                    fscanf(map_file, "%d %d\n", &xs[i], &ys[i]);
+
+                }
+                fclose(map_file);
+                shahrhaa_n = 0;
+                keshvarhaa_n = 0;
+                for(int i = 0; i < 500; i++)
+                {
+                    for(int j = 0; j < 500; j++)
+                    {
+                        mapp[i][j] = -1;
+                    }
+                }
+                for(int i = 0; i < 4; i++)
+                {
+                    jahaan[i].id = keshvarhaa_n;
+                    jahaan[i].id = i;
+                    jahaan[i].r = rand() % 256;
+                    jahaan[i].g = rand() % 256;
+                    jahaan[i].b = rand() % 256;
+                    int rang = i;
+                    if(rang == 0) {jahaan[i].r = 100; jahaan[i].g = 100; jahaan[i].b = 100;}
+                    else if(rang == 1) {jahaan[i].r = 255; jahaan[i].g = 148; jahaan[i].b = 103;}
+                    else if(rang == 2) {jahaan[i].r = 69; jahaan[i].g = 255; jahaan[i].b = 197;}
+                    else if(rang == 3) {jahaan[i].r = 101; jahaan[i].g = 208; jahaan[i].b = 255;}
+                    else if(rang == 4) {jahaan[i].r = 250; jahaan[i].g = 23; jahaan[i].b = 100;}
+                    else if(rang % 3 == 0) jahaan[i].r = 255;
+                    else if(rang % 3 == 1) jahaan[i].g = 255;
+                    else if(rang % 3 == 2) jahaan[i].b = 255;
+                    jahaan[i].shahr_n = 0;
+                    jahaan[i].vojood = 1;
+                    int sh;
+                    if(jahaan[i].id == 0)
+                        sh = 2;
+                    else if(jahaan[i].id == 1)
+                        sh = 2;
+                    else
+                        sh = 2;
+
+                    for(int j = 0; j < sh; j++)
+                    {
+                        shahrhaa[shahrhaa_n].id = shahrhaa_n;
+                        shahrhaa[shahrhaa_n].keshvar_id = i;
+                        shahrhaa[shahrhaa_n].pixel_n = 0;
+                        shahrhaa[shahrhaa_n].r = jahaan[shahrhaa[shahrhaa_n].keshvar_id].r;
+                        shahrhaa[shahrhaa_n].g = jahaan[shahrhaa[shahrhaa_n].keshvar_id].g;
+                        shahrhaa[shahrhaa_n].b = jahaan[shahrhaa[shahrhaa_n].keshvar_id].b;
+
+                        shahrhaa[shahrhaa_n].center_x = xs[shahrhaa_n];
+                        shahrhaa[shahrhaa_n].center_y = ys[shahrhaa_n];
+                        shahrhaa[shahrhaa_n].sarbaaz_n = rand() % 100;
+
+                        shahrhaa[shahrhaa_n].aayaa_sarbaazferest = 0;
+
+                        sarbaazkhoonesaaz(mapp, &shahrhaa[shahrhaa_n], shahrhaa[shahrhaa_n].center_x, shahrhaa[shahrhaa_n].center_y, 0, 40, 100);
+
+                        shahrhaa_n++;
+                        jahaan[i].shahr_n +=1;
+                    }
+                    keshvarhaa_n++;
+                }
+                first_time_in_select_map_loop = 0;
+            }
+
+            SDL_Event event;
+            while(SDL_PollEvent(&event))
+            {
+                if(event.type == SDL_QUIT)
+                {
+                    t = -5;
+                }
+                else if(event.type == SDL_KEYDOWN)
+                {
+                    if(event.key.keysym.scancode == SDL_SCANCODE_RETURN)
+                    {
+                        game_state = ALI_GAME_PLAY;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_N)
+                    {
+                        if(current_mapp == 1)
+                        {
+                            current_mapp = 2;
+                            first_time_in_select_map_loop = 1;
+                        }
+                        else
+                        {
+                            current_mapp = 1;
+                            first_time_in_select_map_loop = 1;
+                        }
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_S)
+                    {
+                        game_state = ALI_MAKE_MAP;
+                    }
+                }
+            }
+
+
+            naqshekesh(zaayande, shahrhaa, shahrhaa_n, mapp);
+            select_map_notes(zaayande);
+
+        }
+        else if(game_state == ALI_MAKE_MAP)
+        {
+            if(first_time_in_make_map_loop == 1)
+            {
+                int montakhab = 0;
+                int tedaad_keshvar = 2;
+                int tedaad_shahr_bisaaheb = 5;
+                int tedaad_shahr_khodi = 1;
+                int tedaad_shahr_doshmanhaa = 1;
+                first_time_in_make_map_loop = 0;
+            }
+            SDL_Event event;
+            while(SDL_PollEvent(&event))
+            {
+                if(event.type == SDL_QUIT)
+                {
+                    t = -5;
+                }
+                else if(event.type == SDL_KEYDOWN)
+                {
+                    if(event.key.keysym.scancode == SDL_SCANCODE_W)
+                    {
+                        if(montakhab == 0)
+                        {
+                            if(tedaad_keshvar < 6)
+                            {
+                                tedaad_keshvar++;
+                            }
+                        }
+                        else if(montakhab == 1)
+                        {
+                            if(tedaad_shahr_bisaaheb < 10)
+                            {
+                                tedaad_shahr_bisaaheb++;
+                            }
+                        }
+                        else if(montakhab == 2)
+                        {
+                            if(tedaad_shahr_khodi < 10)
+                            {
+                                tedaad_shahr_khodi++;
+                            }
+                        }
+                        else if(montakhab == 3)
+                        {
+                            if(tedaad_shahr_doshmanhaa < 4)
+                            {
+                                tedaad_shahr_doshmanhaa++;
+                            }
+                        }
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_S)
+                    {
+                        if(montakhab == 0)
+                        {
+                            if(tedaad_keshvar > 2)
+                            {
+                                tedaad_keshvar--;
+                            }
+                        }
+                        else if(montakhab == 1)
+                        {
+                            if(tedaad_shahr_bisaaheb > 0)
+                            {
+                                tedaad_shahr_bisaaheb--;
+                            }
+                        }
+                        else if(montakhab == 2)
+                        {
+                            if(tedaad_shahr_khodi > 1)
+                            {
+                                tedaad_shahr_khodi--;
+                            }
+                        }
+                        else if(montakhab == 3)
+                        {
+                            if(tedaad_shahr_doshmanhaa > 1)
+                            {
+                                tedaad_shahr_doshmanhaa--;
+                            }
+                        }
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_RETURN)
+                    {
+                        if(montakhab != 3)
+                        {
+                            montakhab++;
+                        }
+                        else
+                        {
+                            shahrhaa_n = 0;
+                            keshvarhaa_n = 0;
+                            for(int i = 0; i < 500; i++)
+                            {
+                                for(int j = 0; j < 500; j++)
+                                {
+                                    mapp[i][j] = -1;
+                                }
+                            }
+                            for(int i = 0; i < tedaad_keshvar + 1; i++)
+                            {
+                                jahaan[i].id = keshvarhaa_n;
+                                jahaan[i].id = i;
+                                jahaan[i].r = rand() % 256;
+                                jahaan[i].g = rand() % 256;
+                                jahaan[i].b = rand() % 256;
+                                int rang = i;
+                                if(rang == 0) {jahaan[i].r = 100; jahaan[i].g = 100; jahaan[i].b = 100;}
+                                else if(rang == 1) {jahaan[i].r = 255; jahaan[i].g = 148; jahaan[i].b = 103;}
+                                else if(rang == 2) {jahaan[i].r = 69; jahaan[i].g = 255; jahaan[i].b = 197;}
+                                else if(rang == 3) {jahaan[i].r = 101; jahaan[i].g = 208; jahaan[i].b = 255;}
+                                else if(rang == 4) {jahaan[i].r = 250; jahaan[i].g = 23; jahaan[i].b = 100;}
+                                else if(rang % 3 == 0) jahaan[i].r = 255;
+                                else if(rang % 3 == 1) jahaan[i].g = 255;
+                                else if(rang % 3 == 2) jahaan[i].b = 255;
+                                jahaan[i].shahr_n = 0;
+                                jahaan[i].vojood = 1;
+                                int sh;
+                                if(jahaan[i].id == 0)
+                                    sh = tedaad_shahr_bisaaheb;
+                                else if(jahaan[i].id == 1)
+                                    sh = tedaad_shahr_khodi;
+                                else
+                                    sh = tedaad_shahr_doshmanhaa;
+
+                                for(int j = 0; j < sh; j++)
+                                {
+                                    int temp_x = rand() % (SCREEN_WIDTH / PIXEL_SIZE - 20) + 10;
+                                    int temp_y = rand() % (SCREEN_HEIGHT / PIXEL_SIZE - 20) + 10;
+                                    int temp_fulag = 1;
+                                    for(int k = -4; k <= 4; k++)
+                                        for(int h = -4; h <= 4; h++)
+                                            if(mapp[temp_x + k][temp_y + h] != -1)
+                                                temp_fulag = 0;
+                                    while(1 - temp_fulag)
+                                    {
+                                        temp_x = rand() % (SCREEN_WIDTH / PIXEL_SIZE - 20) + 10;
+                                        temp_y = rand() % (SCREEN_HEIGHT / PIXEL_SIZE - 20) + 10;
+                                        temp_fulag = 1;
+                                        for(int k = -4; k <= 4; k++)
+                                            for(int h = -4; h <= 4; h++)
+                                                if(mapp[temp_x + k][temp_y + h] != -1)
+                                                    temp_fulag = 0;
+                                    }
+                                    shahrhaa[shahrhaa_n].id = shahrhaa_n;
+                                    shahrhaa[shahrhaa_n].keshvar_id = i;
+                                    shahrhaa[shahrhaa_n].pixel_n = 0;
+                                    shahrhaa[shahrhaa_n].r = jahaan[shahrhaa[shahrhaa_n].keshvar_id].r;
+                                    shahrhaa[shahrhaa_n].g = jahaan[shahrhaa[shahrhaa_n].keshvar_id].g;
+                                    shahrhaa[shahrhaa_n].b = jahaan[shahrhaa[shahrhaa_n].keshvar_id].b;
+
+                                    shahrhaa[shahrhaa_n].center_x = temp_x;
+                                    shahrhaa[shahrhaa_n].center_y = temp_y;
+                                    shahrhaa[shahrhaa_n].sarbaaz_n = rand() % 100;
+
+                                    shahrhaa[shahrhaa_n].aayaa_sarbaazferest = 0;
+
+                                    sarbaazkhoonesaaz(mapp, &shahrhaa[shahrhaa_n], shahrhaa[shahrhaa_n].center_x, shahrhaa[shahrhaa_n].center_y, 0, 40, 100);
+
+                                    shahrhaa_n++;
+                                    jahaan[i].shahr_n +=1;
+                                }
+                                keshvarhaa_n++;
+                            }
+                            game_state = ALI_GAME_PLAY;
+                        }
+                    }
+                }
+            }
+            char t[100];
+            if(montakhab == 0)
+            {
+                stringRGBA(zaayande, 300, 100, "NUMBER OF COUNTRIES: ", 255, 255, 255, 255);
+                adadsaaz(t, tedaad_keshvar);
+                stringRGBA(zaayande, 550, 100, t, 255, 255, 255, 255);
+
+                stringRGBA(zaayande, 300, 200, "NUMBER OF FREE STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_bisaaheb);
+                stringRGBA(zaayande, 550, 200, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 300, "NUMBER OF YOUR STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_khodi);
+                stringRGBA(zaayande, 550, 300, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 400, "NUMBER OF YOUR ENEMY'S STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_doshmanhaa);
+                stringRGBA(zaayande, 550, 400, t, 255, 255, 255, 100);
+
+            }
+            else if(montakhab == 1)
+            {
+                stringRGBA(zaayande, 300, 100, "NUMBER OF COUNTRIES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_keshvar);
+                stringRGBA(zaayande, 550, 100, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 200, "NUMBER OF FREE STATES: ", 255, 255, 255, 255);
+                adadsaaz(t, tedaad_shahr_bisaaheb);
+                stringRGBA(zaayande, 550, 200, t, 255, 255, 255, 255);
+
+                stringRGBA(zaayande, 300, 300, "NUMBER OF YOUR STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_khodi);
+                stringRGBA(zaayande, 550, 300, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 400, "NUMBER OF YOUR ENEMY'S STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_doshmanhaa);
+                stringRGBA(zaayande, 550, 400, t, 255, 255, 255, 100);
+            }
+            else if(montakhab == 2)
+            {
+                stringRGBA(zaayande, 300, 100, "NUMBER OF COUNTRIES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_keshvar);
+                stringRGBA(zaayande, 550, 100, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 200, "NUMBER OF FREE STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_bisaaheb);
+                stringRGBA(zaayande, 550, 200, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 300, "NUMBER OF YOUR STATES: ", 255, 255, 255, 255);
+                adadsaaz(t, tedaad_shahr_khodi);
+                stringRGBA(zaayande, 550, 300, t, 255, 255, 255, 255);
+
+                stringRGBA(zaayande, 300, 400, "NUMBER OF YOUR ENEMY'S STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_doshmanhaa);
+                stringRGBA(zaayande, 550, 400, t, 255, 255, 255, 100);
+            }
+            else if(montakhab == 3)
+            {
+                stringRGBA(zaayande, 300, 100, "NUMBER OF COUNTRIES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_keshvar);
+                stringRGBA(zaayande, 550, 100, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 200, "NUMBER OF FREE STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_bisaaheb);
+                stringRGBA(zaayande, 550, 200, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 300, "NUMBER OF YOUR STATES: ", 255, 255, 255, 100);
+                adadsaaz(t, tedaad_shahr_khodi);
+                stringRGBA(zaayande, 550, 300, t, 255, 255, 255, 100);
+
+                stringRGBA(zaayande, 300, 400, "NUMBER OF YOUR ENEMY'S STATES: ", 255, 255, 255, 255);
+                adadsaaz(t, tedaad_shahr_doshmanhaa);
+                stringRGBA(zaayande, 550, 400, t, 255, 255, 255, 255);
+            }
+        }
+        else if(game_state == ALI_SCOREBOARD)
+        {
+            int first_user_id = 0;
+            int second_user_id = 0;
+            int third_user_id = 0;
+            for(int i = 0; i < users_n; i++)
+            {
+                if(users_scores[i] > users_scores[first_user_id])
+                {
+                    first_user_id = i;
+                }
+            }
+            if(first_user_id == 0)
+                second_user_id = 1;
+            for(int i = 0; i < users_n; i++)
+            {
+                if(users_scores[i] > users_scores[second_user_id] && i != first_user_id)
+                {
+                    second_user_id = i;
+                }
+            }
+            if(first_user_id == 0)
+            {
+                if(second_user_id == 1)
+                {
+                    third_user_id = 2;
+                }
+                else
+                {
+                    third_user_id = 1;
+                }
+            }
+            else if(second_user_id == 0)
+            {
+                if(first_user_id == 1)
+                {
+                    third_user_id = 2;
+                }
+                else
+                {
+                    third_user_id = 1;
+                }
+            }
+            for(int i = 0; i < users_n; i++)
+            {
+                if(users_scores[i] > users_scores[third_user_id] && i != first_user_id && i != second_user_id)
+                {
+                    third_user_id = i;
+                }
+            }
+
+            SDL_Event event;
+            while(SDL_PollEvent(&event))
+            {
+                if(event.type == SDL_QUIT)
+                {
+                    t = -5;
+                }
+                else if(event.type == SDL_KEYDOWN)
+                {
+                    if(event.key.keysym.scancode == SDL_SCANCODE_ESCAPE || event.key.keysym.scancode == SDL_SCANCODE_RETURN)
+                    {
+                        first_time_in_main_menu_loop = 1;
+                        game_state = ALI_MAIN_MENU;
+                    }
+                }
+            }
+
+            stringRGBA(zaayande, 300, 300, "1.",255, 255, 255, 255);
+            stringRGBA(zaayande, 320, 300, usernames[first_user_id],255, 255, 255, 255);
+
+            stringRGBA(zaayande, 300, 350, "2.",255, 255, 255, 255);
+            stringRGBA(zaayande, 320, 350, usernames[second_user_id],255, 255, 255, 255);
+
+            stringRGBA(zaayande, 300, 400, "3.",255, 255, 255, 255);
+            stringRGBA(zaayande, 320, 400, usernames[third_user_id],255, 255, 255, 255);
+
+        }
         SDL_RenderPresent(zaayande);
         SDL_Delay(1000 / FPS);
         t++;
