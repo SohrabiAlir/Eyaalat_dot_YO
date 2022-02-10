@@ -37,7 +37,7 @@
 #define ALI_SELECTION_EXIT 3
 
 #define ALI_GAME_PLAY_MAX_SARBAAZ 120
-#define ALI_GAME_PLAY_SARBAAZ_SPEED 10
+#define ALI_GAME_PLAY_SARBAAZ_SPEED 5
 #define ALI_GAME_PLAY_SARBAAZ_FERESTAADAN_NERKH 5
 #define ALI_GAME_PLAY_SARBAAZ_PER_SAANIYE 1
 
@@ -576,7 +576,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         fprintf(stderr, "Could not initialize sdl2: %s\n", SDL_GetError());
         return EXIT_FAILURE;
     }
-    SDL_Window *panjare = SDL_CreateWindow("SDL Event Handle", 150, 100, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN);
+    SDL_Window *panjare = SDL_CreateWindow("Eyaalat dot YO", 150, 100, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_SHOWN);
     if (panjare == NULL) {
         fprintf(stderr, "SDL_CreateWindow Error: %s\n", SDL_GetError());
         return EXIT_FAILURE;
@@ -634,7 +634,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
     int first_time_in_select_map_loop = 1;
     int first_time_in_make_map_loop = 1;
     int first_time_in_after_win_menu_loop = 1;
-    int first_time_in_after_looser_menu_loop = 1;
+    int first_time_in_after_loose_menu_loop = 1;
     //struct sarbaaz sarbaazhaa[1000];
 
 
@@ -951,8 +951,8 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                         shahrhaa[shahrhaa_n].center_x = temp_x;
                         shahrhaa[shahrhaa_n].center_y = temp_y;
-                        if(i == 0)shahrhaa[shahrhaa_n].sarbaaz_n = 16;
-                        else shahrhaa[shahrhaa_n].sarbaaz_n = 10;
+                        if(i == 0)shahrhaa[shahrhaa_n].sarbaaz_n = 401;
+                        else shahrhaa[shahrhaa_n].sarbaaz_n = 100;
 
                         shahrhaa[shahrhaa_n].aayaa_sarbaazferest = 0;
 
@@ -1470,7 +1470,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         }
         else if(game_state == ALI_AFTER_LOOSE_MENU)
         {
-            if(first_time_in_after_win_menu_loop == 1)
+            if(first_time_in_after_loose_menu_loop == 1)
             {
                 for(int i = 0; i < 50; i++)
                 {
@@ -1482,7 +1482,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     wvy[i] /= 100;
                     users_scores[user_id] -= 111;
                 }
-                first_time_in_after_win_menu_loop = 0;
+                first_time_in_after_loose_menu_loop = 0;
             }
 
 
