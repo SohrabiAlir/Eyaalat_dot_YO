@@ -1290,6 +1290,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                             if(shahrhaa[i].aayaa_sarbaazferest == 0 && shahrhaa[i].sarbaaz_n >= ALI_AI_MINIMUM_SARBAAZ_FOR_ATTACK)
                             {
                                 shahrhaa[i].aayaa_sarbaazferest = 1;
+                                int alaki;
                                 shahrhaa[i].shahr_maqsad_id = min_dis_id;//rand() % shahrhaa_n;
                                 shahrhaa[i].tedaad_sarbaaz_hamlavi = shahrhaa[i].sarbaaz_n;
                             }
