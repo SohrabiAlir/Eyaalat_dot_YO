@@ -35,12 +35,16 @@
 #define ALI_SELECTION_ABOUT_US 2
 #define ALI_SELECTION_EXIT 3
 
-#define ALI_GAME_PLAY_MAX_SARBAAZ 240
-#define ALI_GAME_PLAY_SARBAAZ_SPEED 5
+#define ALI_GAME_PLAY_MAX_SARBAAZ 120
+#define ALI_GAME_PLAY_SARBAAZ_SPEED 10
 #define ALI_GAME_PLAY_SARBAAZ_FERESTAADAN_NERKH 5
 #define ALI_GAME_PLAY_SARBAAZ_PER_SAANIYE 1
 
 #define ALI_AI_MINIMUM_SARBAAZ_FOR_ATTACK 20
+
+
+
+#define ALI_MAJOON_AFZAAYESH_TONDI 0
 
 struct sarbaaz1
 {
@@ -292,7 +296,7 @@ void mappupdate(int mapp[500][500], struct shahr shahrhaa[100], int shahrhaa_n)
             mapp[i][j] = -1;
         }
     }
-    for(int i = 0; i < shahrhaa_n; i++)
+    for(int i = shahrhaa_n - 1; i >= 0; i--)
     {
         for(int j = 0; j < shahrhaa[i].pixel_n; j++)
         {
@@ -378,6 +382,18 @@ void updatesarbaazhaa( struct shahr shahrhaa[100], int shahrhaa_n, struct keshva
     }
 }
 
+int aayaa_mosaavi(char a[1000], char b[1000], int c)
+{
+    for(int i = 0; i < c; i++)
+    {
+        if(b[i] != a[i])
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void jenaazebar()
 {
     for(int i = 0; i < 10000; i++)
@@ -444,6 +460,35 @@ void jenaazebar()
 int normalize(int x, int pixel_sze)
 {
     return x - x % pixel_sze;
+}
+
+void showlog(SDL_Renderer* zaayande, char username[100], int score)
+{
+    for(int i = 0; i < SCREEN_WIDTH / PIXEL_SIZE; i += 1)
+    {
+        for(int j = 0; j < 5; j++)
+        {
+            putpixel(zaayande, i * PIXEL_SIZE, j * PIXEL_SIZE, PIXEL_SIZE, BORDER_THIC, 50, 50, 50, 100);
+        }
+    }
+    stringRGBA(zaayande, 10, 7, "LOGGED IN AS: ", 255, 255, 255, 255);
+    stringRGBA(zaayande, 120, 7, username, 255, 255, 255, 255);
+
+    char t[10];
+    adadsaaz(t, score);
+
+
+    stringRGBA(zaayande, SCREEN_WIDTH - 150, 7, "SCORE: ", 255, 255, 255, 255);
+    stringRGBA(zaayande, SCREEN_WIDTH - 100, 7, t, 255, 255, 255, 255);
+
+}
+
+void yeksaansaaz(char a[100], char b[100], int c)
+{
+    for(int i = 0; i < c; i++)
+    {
+        a[i] = b[i];
+    }
 }
 
 void maqsadkesh(SDL_Renderer* zaayande, int maqsad_id, int x, int y)
@@ -527,6 +572,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
     int first_time_in_game_play_loop = 1;
     int first_time_in_main_menu_loop = 1;
+    int first_time_in_login_loop = 1;
 
     //struct sarbaaz sarbaazhaa[1000];
 
@@ -541,6 +587,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
     int maqsad_id = -1;
 
 
+    int score = 0;
 
 
 
@@ -552,11 +599,17 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
     //naqshekesh(zaayande, jahaan, keshvar_n, mapp);
 
 
-    int game_state = ALI_MAIN_MENU;
+    int game_state = ALI_LOGIN;
     int menu_selection = 0;
     long long first_t_in_game_play = 0;
 
+    char username[1000];
+    int username_length = 0;
+    int user_id = -1;
 
+    int users_n = 0;
+    char usernames[100][100];
+    int users_scores[1000];
 
 
     long long t = 0;
@@ -568,7 +621,199 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         SDL_RenderClear(zaayande);
 
         if(game_state == ALI_WELCOME){}
-        else if(game_state == ALI_LOGIN){}
+        else if(game_state == ALI_LOGIN)
+        {
+            if(first_time_in_login_loop == 1)
+            {
+                char username[1000];
+                int username_length = 0;
+
+                first_time_in_login_loop = 0;
+            }
+
+
+            stringRGBA(zaayande, 300, SCREEN_HEIGHT / 2, "USERNAME: ", 255, 255, 255, 255);
+            stringRGBA(zaayande, 380, SCREEN_HEIGHT / 2, username, 255, 255, 255, 255);
+
+            SDL_Event event;
+            while(SDL_PollEvent(&event))
+            {
+                if(event.type == SDL_QUIT)
+                {
+                    t = -5;
+                }
+                else if(event.type == SDL_KEYDOWN)
+                {
+                    if(event.key.keysym.scancode == SDL_SCANCODE_A)
+                    {
+                        username[username_length] = 'A';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_B)
+                    {
+                        username[username_length] = 'B';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_C)
+                    {
+                        username[username_length] = 'C';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_D)
+                    {
+                        username[username_length] = 'D';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_E)
+                    {
+                        username[username_length] = 'E';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_F)
+                    {
+                        username[username_length] = 'F';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_G)
+                    {
+                        username[username_length] = 'G';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_H)
+                    {
+                        username[username_length] = 'H';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_I)
+                    {
+                        username[username_length] = 'I';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_J)
+                    {
+                        username[username_length] = 'J';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_K)
+                    {
+                        username[username_length] = 'K';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_L)
+                    {
+                        username[username_length] = 'L';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_M)
+                    {
+                        username[username_length] = 'M';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_N)
+                    {
+                        username[username_length] = 'N';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_O)
+                    {
+                        username[username_length] = 'O';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_P)
+                    {
+                        username[username_length] = 'P';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_Q)
+                    {
+                        username[username_length] = 'Q';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_R)
+                    {
+                        username[username_length] = 'R';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_S)
+                    {
+                        username[username_length] = 'S';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_T)
+                    {
+                        username[username_length] = 'T';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_U)
+                    {
+                        username[username_length] = 'U';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_V)
+                    {
+                        username[username_length] = 'V';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_W)
+                    {
+                        username[username_length] = 'W';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_X)
+                    {
+                        username[username_length] = 'X';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_Y)
+                    {
+                        username[username_length] = 'Y';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_Z)
+                    {
+                        username[username_length] = 'Z';
+                        username_length += 1;
+                    }
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_BACKSPACE)
+                    {
+                        username[username_length - 1] = '\0';
+                        username_length -= 1;
+                    }
+
+                    else if(event.key.keysym.scancode == SDL_SCANCODE_RETURN)
+                    {
+                        if(username_length >= 1)
+                        {
+                            game_state = ALI_MAIN_MENU;
+                            FILE *users_file;
+                            users_file = fopen("users.txt", "r");
+
+                            fscanf(users_file, "%d\n", &users_n);
+                            for(int i = 0; i < users_n; i++)
+                            {
+                                fscanf(users_file, "%s %d\n", usernames[i], &users_scores[i]);
+                                printf("%s %d\n", usernames[i], users_scores[i]);
+                            }
+                            fclose(users_file);
+                            for(int i = 0; i < users_n; i++)
+                            {
+                                if(aayaa_mosaavi(usernames[i], username, 100))
+                                {
+                                    user_id = i;
+                                }
+                            }
+                            if(user_id == -1)
+                            {
+                                yeksaansaaz(usernames[users_n], username, 100);
+                                users_scores[users_n] = rand() % 1000;
+                                user_id = users_n;
+                                users_n++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
         else if(game_state == ALI_MAIN_MENU)
         {
             if(first_time_in_main_menu_loop == 1)
@@ -660,7 +905,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                             if(distance(mouse_x, mouse_y, (shahrhaa[i].center_x) * PIXEL_SIZE, (shahrhaa[i].center_y) * PIXEL_SIZE) <= 20)
                             {
-                                if(shahrhaa[i].keshvar_id == 0)
+                                if(shahrhaa[i].keshvar_id == 0 && shahrhaa[i].id != maqsad_id)
                                 {
                                     for(int j = 0; j < 5; j++)
                                     {
@@ -771,7 +1016,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                 }
             }
-            float zaribdamp = -1;
+            float zaribdamp = -0.5;
             //updating shahrhaa from here
             if(menu_selection != 0)
             for(int i = 0; i < shahrhaa_n; i++)
@@ -788,7 +1033,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                         //shahrhaa[i].vx[j] += gravitation_x(shahrhaa[i].x[j], shahrhaa[i].y[j], shahrhaa[0].center_x, shahrhaa[0].center_y, 100);
                         //shahrhaa[i].vy[j] += gravitation_y(shahrhaa[i].x[j], shahrhaa[i].y[j], shahrhaa[0].center_x, shahrhaa[0].center_y, 100);
 
-                        //shahrhaa[i].vy[j] += 0.3;   //gravitation
+                        //shahrhaa[i].vy[j] += 0.1;   //gravitation
 
                         if(shahrhaa[i].x[j] > SCREEN_WIDTH / PIXEL_SIZE)
                         {
@@ -824,6 +1069,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
             {
                 maqsadkesh(zaayande, maqsad_id, shahrhaa[maqsad_id].center_x, shahrhaa[maqsad_id].center_y);
             }
+            showlog(zaayande, username, users_scores[user_id]);
             if(menu_selection != 0 && shahrhaa[0].aayaa_sarbaazferest == 0)
             {
                 game_state = ALI_GAME_PLAY;
@@ -845,7 +1091,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                         mapp[i][j] = -1;
                     }
                 }
-                for(int i = 0; i < 8; i++)
+                for(int i = 0; i < 5; i++)
                 {
                     jahaan[i].id = keshvarhaa_n;
                     jahaan[i].id = i;
@@ -868,9 +1114,9 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     if(jahaan[i].id == 0)
                         sh = 10;
                     else if(jahaan[i].id == 1)
-                        sh = 10;
+                        sh = 5;
                     else
-                        sh = 3;
+                        sh = 2;
 
                     for(int j = 0; j < sh; j++)
                     {
@@ -935,7 +1181,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                             if(distance(mouse_x, mouse_y, (shahrhaa[i].center_x) * PIXEL_SIZE, (shahrhaa[i].center_y) * PIXEL_SIZE) <= 20)
                             {
-                                if(shahrhaa[i].keshvar_id == 1)
+                                if(shahrhaa[i].keshvar_id == 1 && shahrhaa[i].id != maqsad_id)
                                 {
                                     for(int j = 0; j < 5; j++)
                                     {
@@ -1094,6 +1340,15 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
         SDL_Delay(1000 / FPS);
         t++;
     }
+
+    FILE* users_file;
+    users_file = fopen("users.txt", "w");
+    fprintf(users_file, "%d\n", users_n);
+    for(int i = 0; i < users_n; i++)
+    {
+        fprintf(users_file, "%s %d\n", usernames[i], users_scores[i]);
+    }
+    fclose(users_file);
     SDL_DestroyWindow(panjare);
 
 
