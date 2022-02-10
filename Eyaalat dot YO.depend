@@ -1,5 +1,5 @@
 # depslib dependency file v1.0
-1644486000 source:c:\ali\_sut\sem1\mabaani barnaamesaazi\project\3_event handling sample\event handling sample\project-sohrabialir\main.c
+1644487620 source:c:\ali\_sut\sem1\mabaani barnaamesaazi\project\3_event handling sample\event handling sample\project-sohrabialir\main.c
 	<stdio.h>
 	<stdlib.h>
 	<SDL.h>

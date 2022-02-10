@@ -1161,6 +1161,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                 {
                     game_state = ALI_SELECT_MAP;
                     menu_selection = 0;
+                    first_time_in_make_map_loop = 1;
                 }
                 else if(menu_selection == 2)
                 {
@@ -1204,7 +1205,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
 
                             if(distance(mouse_x, mouse_y, (shahrhaa[i].center_x) * PIXEL_SIZE, (shahrhaa[i].center_y) * PIXEL_SIZE) <= 20)
                             {
-                                if(shahrhaa[i].keshvar_id == 1 || shahrhaa[i].id != maqsad_id) //--------------------------------------------------------warning------------------------------------
+                                if(shahrhaa[i].keshvar_id == 1 && shahrhaa[i].id != maqsad_id) //--------------------------------------------------------warning------------------------------------
                                 {
                                     for(int j = 0; j < 5; j++)
                                     {
@@ -1522,6 +1523,7 @@ int main (int argc, char **argv) // maaaaaaaaaaaaaaaaaaaaaaaaaaaaainnnnnnnnnnnnn
                     if(event.key.keysym.scancode == SDL_SCANCODE_RETURN)
                     {
                         game_state = ALI_MAIN_MENU;
+                        first_time_in_main_menu_loop = 1;
                     }
                 }
             }
